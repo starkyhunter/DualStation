@@ -1,0 +1,29 @@
+name: DualStation PS2
+on:
+  push:
+    paths:
+      - '.github/workflows/ps2.yml'
+      - 'scripts/build-ps2.sh'
+  workflow_dispatch:
+    inputs:
+      ps2_ref:
+        description: Upstream iPSX2 branch, tag or SHA
+        default: main
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native PS2 emulator
+        env:
+          PS2_REF: ${{ inputs.ps2_ref || 'main' }}
+        run: bash scripts/build-ps2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DualStation-PS2
+          path: output/
+          if-no-files-found: error
